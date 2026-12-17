@@ -1,0 +1,4 @@
+interface:
+  display_name: "PatchTidy"
+  short_description: "Check a patch and verify small fixes before delivery"
+  default_prompt: "Use $patchtidy to check my current changes before handoff, fix only issues you can reproduce, and show the verification."
