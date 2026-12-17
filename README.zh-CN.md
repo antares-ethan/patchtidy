@@ -1,10 +1,16 @@
 # PatchTidy
 
-[English](README.md) · [复现记录](EXAMPLES.md) · [MIT 许可](LICENSE)
+[English](README.md) · [交互演示](https://antares-ethan.github.io/patchtidy/#zh) · [下载 v0.1.0](https://github.com/antares-ethan/patchtidy/releases/tag/v0.1.0) · [MIT 许可](LICENSE)
 
 **测试都过了，准备提交的那份代码也过了吗？**
 
 你在编辑器里修好了日期筛选，却漏掉了最后一次暂存。工作区的两项测试都通过，真正要提交的版本却会多排一天。
+
+<p align="center">
+  <a href="https://antares-ethan.github.io/patchtidy/#zh"><img src="docs/patchtidy.gif" width="390" alt="对照 HEAD、暂存区和工作区，只有暂存版本多排了结束日" /></a>
+</p>
+
+[切换三个版本，看看哪一行出了问题 →](https://antares-ethan.github.io/patchtidy/#zh) 这个页面回放一组合成 Git 用例，不读取你的仓库。
 
 PatchTidy 是一个供编程助手使用的 **交付前代码检查 Skill**。它聚焦本次改动，先复现错误，再确认哪些行为必须保留。你允许修改且有办法验证时，才逐项做小修复。
 
@@ -16,7 +22,7 @@ PatchTidy 是一个供编程助手使用的 **交付前代码检查 Skill**。�
 npx skills add antares-ethan/patchtidy --skill patchtidy
 ```
 
-手动安装时，请将整个 [patchtidy 文件夹](skills/patchtidy/) 复制到助手的技能目录，再新开会话。
+需要固定版本时，下载 [patchtidy-0.1.0.zip](https://github.com/antares-ethan/patchtidy/releases/download/v0.1.0/patchtidy-0.1.0.zip) 和 [SHA256SUMS](https://github.com/antares-ethan/patchtidy/releases/download/v0.1.0/SHA256SUMS)。校验 ZIP 后解压，将整个 `patchtidy/` 文件夹放进助手的技能目录。Codex 可用 `$CODEX_HOME/skills/`，默认目录为 `~/.codex/skills/`。安装后新开会话。
 
 ## 试一试
 

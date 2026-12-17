@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>PatchTidy · Staged review replay</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142c27;--muted:#53665f;--rule:#d6ddd7;--good:#006448;--mint:#a4f0c3;--bad:#b32f18;--coral:#ff997a;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+body{margin:0;color:var(--ink);background:#f6f7f2;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+[hidden],html[lang=en] :lang(zh-CN)[data-copy],html[lang=zh-CN] [data-copy]:lang(en){display:none!important}
+button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+button{border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #2386cd;outline-offset:3px}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+svg{width:1.22em;height:1.22em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex-shrink:0;vertical-align:middle}
+code,.mono{font-family:var(--mono)}
+p,h1,h2,h3{margin:0}
+.wrap{width:min(100% - 72px,980px);margin:auto}
+header,.brand,nav,nav a,.lang,.controls,.choices,button,.code,.summary h2,.hint,footer,.status,.example,.input{display:flex;align-items:center}
+header,.controls,.input,footer{justify-content:space-between}
+header{height:82px;border-bottom:1px solid var(--rule);font-size:14px;font-weight:600}
+.brand{gap:10px;font-size:23px;font-weight:720;letter-spacing:-.9px}
+.brand svg{width:34px;height:34px}
+.version{font:13px var(--mono);color:var(--muted);letter-spacing:0;margin-left:2px}
+nav{gap:24px}
+nav a{gap:5px;height:40px}
+.lang{gap:2px;border:1px solid #cdd7d0;border-radius:8px;padding:3px;background:#fff}
+.lang button{font-size:13px;width:46px;height:28px;border-radius:5px;justify-content:center;color:var(--muted)}
+.lang [aria-pressed=true]{background:var(--ink);color:white}
+.intro{margin:44px 0 26px}
+h1{font-size:clamp(38px,5.3vw,62px);letter-spacing:-.043em;line-height:1.1;font-weight:650;text-wrap:balance}
+h1 i{font-family:Georgia,serif;font-weight:400;color:var(--good);letter-spacing:-.046em}
+:lang(zh-CN) h1{letter-spacing:-.045em;font-size:clamp(31px,5.2vw,56px)}
+.intro p{color:var(--muted);margin-top:14px;font-size:17px;text-wrap:pretty}
+.intro code,.notes code{font-size:.94em}
+.deck{background:white;border:1px solid #cfd9d1;border-radius:18px;box-shadow:0 6px 18px #16332909,0 2px 3px #16332908}
+.controls{padding:14px 20px;gap:6px;border-bottom:1px solid var(--rule)}
+.choices{gap:5px}
+.controls button{font-size:15px;font-weight:600;gap:9px;padding:0 17px;height:42px;border-radius:8px;white-space:nowrap;color:var(--muted);justify-content:center}
+.controls button:hover,.lang button[aria-pressed=false]:hover{background:#f1f4f1}
+.controls [aria-pressed=true],.controls [aria-pressed=true]:hover{color:white;background:var(--ink)}
+.controls #play{color:var(--good);border:1px solid #b8cec3}
+#play svg{width:15px;fill:currentColor;stroke:none}
+
+.screen{display:grid;grid-template-columns:1.12fr 1fr}
+.visual{background:radial-gradient(#bde2c214 1px,transparent 1px) center/15px 15px,#112e28;color:white;padding:26px 32px 28px}
+.input{justify-content:center;font:17px var(--mono);letter-spacing:-.02em}
+.input b{color:var(--mint);font-weight:500}
+.calendars{display:flex;align-items:center;justify-content:center;gap:28px;padding:33px 0 22px}
+.day{position:relative;width:132px;border-radius:12px;text-align:center;background:var(--mint);color:#103d2f;box-shadow:0 3px #112e28,0 5px #74ba9a;animation:reveal .32s ease-out}
+.day:before,.day:after{content:"";position:absolute;top:-9px;width:8px;height:17px;border-radius:8px;box-shadow:0 0 0 3px #112e28;background:#ecf4ec}
+.day:before{left:19%}.day:after{right:19%}
+.day>span{display:block;text-transform:uppercase;letter-spacing:.12em;font:650 13px/1.2 var(--mono);padding:16px 0 8px;border-bottom:1px dashed currentColor}
+.day strong{display:block;font-size:66px;line-height:1.08;letter-spacing:-.05em;font-weight:620}
+.day small{display:flex;justify-content:center;align-items:center;gap:4px;font-size:14px;font-weight:650;padding:3px 0 13px}
+.day small b{font-weight:inherit}
+.day small svg{stroke-width:2.5}
+.end{background:#203e37;color:#cadcd4;box-shadow:inset 0 0 0 1px #648479,0 3px #112e28,0 5px #59736c}
+.fail .end{background:var(--coral);color:#642110;box-shadow:0 3px #112e28,0 5px #df7d5d}
+.hint{justify-content:center;color:#c8dcd4;font-size:15px;gap:12px}
+.hint code{color:#fff}
+.summary{align-self:center;padding:26px 36px}
+.summary h2{font-size:25px;letter-spacing:-.035em;line-height:1.25;gap:10px}
+.status{color:var(--good)}
+.status svg{font-size:21px}
+.fail .status,.fail .actual em{color:var(--bad)}
+.summary p{text-wrap:pretty;color:var(--muted);font-size:15px;margin:9px 0 17px;min-height:3em}
+dl{margin:0}
+dl div{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--rule)}
+dl div:last-child{padding-bottom:0}
+dt{font-size:15px;color:var(--muted)}
+dd{margin:0;font:600 19px var(--mono)}
+dd.status{gap:7px}
+dd.status svg{font-size:16px}
+.actual em{font-style:normal}
+.code{padding:17px 26px;gap:18px;background:#fbfcfa;border-radius:0 0 18px 18px;border-top:1px solid var(--rule);font:15px/1.7 var(--mono);flex-wrap:wrap}
+.file{color:var(--muted);padding-right:18px;border-right:1px solid var(--rule)}
+.file svg{margin-right:7px}
+mark{background:#d4f6e5;border-radius:4px;padding:3px;color:var(--good);font-weight:bold}
+.fail mark{background:#ffe1d4;color:var(--bad)}
+#filter{white-space:nowrap}
+.keyword{color:#725298}
+.notes{display:grid;grid-template-columns:1.12fr 1fr;margin:32px 0 34px}
+.notes section{padding-right:36px}
+.notes section+section{padding:0 0 0 36px;border-left:1px solid var(--rule)}
+h3{font-size:18px;letter-spacing:-.02em}
+.notes p{margin-top:7px;font-size:15px;color:#435951;line-height:1.65}
+.notes code{color:var(--ink);white-space:nowrap}
+.example{font:600 15px var(--mono);margin-top:10px;gap:10px}
+.example b{color:var(--good)}
+footer{border-top:1px solid var(--rule);padding:20px 0 32px;font-size:13px;color:var(--muted);gap:14px;flex-wrap:wrap}
+footer a{font-family:var(--mono)}
+@keyframes reveal{from{opacity:.5;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.day{animation:none}}
+@media(max-width:880px){
+ .wrap{width:calc(100% - 48px)}
+ .summary,.visual{padding:22px}
+ .screen,.notes{grid-template-columns:1fr 1fr}
+ .calendars{gap:20px}
+ .day{width:118px}
+ .summary h2{font-size:22px}
+ .notes section{padding-right:20px}
+ .notes section+section{padding-left:20px}
+ .code{padding:16px 20px;font-size:14px}
+}
+@media(max-width:740px){
+ .wrap{width:min(100% - 32px,560px)}
+ header{height:66px}
+ .brand{font-size:20px;gap:7px}
+ .brand svg{width:28px;height:28px}
+ nav{gap:14px;font-size:13px}
+ .intro{margin:28px 0 20px}
+ .intro p{font-size:15px;margin-top:10px}
+ .controls{padding:10px}
+ .controls button{padding:0 12px;gap:6px;font-size:14px}
+ .controls #play{width:42px;padding:0}
+ #play span{display:none}
+ .choices{flex:1;gap:2px}
+ .choices button{flex:auto}
+ .screen,.notes{display:block}
+ .visual{padding:18px 20px}
+ .input{justify-content:center}
+ .calendars{padding:22px 0 17px}
+ .day{width:108px}
+ .day strong{font-size:48px}
+ .day>span{padding:13px 0 6px;font-size:12px}
+ .day small{font-size:13px;padding:2px 0 9px}
+ .hint{font-size:14px}
+ .summary{padding:19px 20px}
+ .summary p{min-height:3em;margin:6px 0 13px}
+ dl{display:grid;grid-template-columns:1fr 1fr 1.4fr}
+ dl div{display:block;padding:0;border:0}
+ dt{font-size:13px;margin-bottom:5px}
+ dd{font-size:18px}
+ .code{gap:8px;font-size:13px}
+ .file{padding-right:8px}
+ .notes{margin:24px 2px}
+ .notes section,.notes section+section{padding:0;border:none;margin:0 0 20px}
+}
+@media(max-width:520px){
+ .choices svg,.version{display:none}
+ .controls button{padding:0 5px;font-size:13px}
+ .code{display:block}
+ .file{display:block;border:none;margin-bottom:3px}
+ .code code{font-size:clamp(11px,3.18vw,14px)}
+ h1{font-size:clamp(27px,8.3vw,40px)}
+ .wrap{width:calc(100% - 24px)}
+ .summary,.visual,.code{padding:16px}
+ .summary h2{font-size:21px}
+ .summary p{font-size:14px;min-height:3em}
+}
+@media(max-width:370px){
+ .lang button{width:35px}
+ nav{gap:8px}
+ .controls{padding:7px 5px}
+ .controls button{font-size:12px;padding:0 3px}
+ .controls #play{width:36px}
+ .code,.summary{padding:14px 10px}
+ .code code{font-size:12px}
+ #filter{display:block;padding-left:2ch}
+ .code{min-height:115px}
+ dt{font-size:12px}
+ .example{font-size:13px}
+ .input{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 24 24" ><rect width="24" height="24" rx="6" fill="#153d32" stroke="none"/><path d="M5 7h6m2 10h6m-3-3v6" stroke="#a4f0c3"/><path d="m6 18 12-12" stroke="white"/></svg>PatchTidy<a class="version" href="https://github.com/antares-ethan/patchtidy/releases/tag/v0.1.0">v0.1.0</a></div>
+ <nav>
+  <div class="lang" role="group" aria-label="Language">
+   <button lang="en" id="en" aria-pressed="true">EN</button><button lang="zh-CN" id="zh" aria-pressed="false">中文</button>
+  </div>
+  <a href="https://github.com/antares-ethan/patchtidy">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" ><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+ </nav>
+</header>
+<main>
+ <div class="intro">
+  <h1><span data-copy lang="en">One <i>extra</i> day in staging.</span><span data-copy lang="zh-CN">暂存区里多出了一天</span></h1>
+  <p><span data-copy lang="en">Tests pass on disk. Replay this synthetic Git case to see why the staged patch fails.</span><span data-copy lang="zh-CN">工作区的测试全部通过。回放这个合成 Git 案例，看看暂存的改动为什么没通过。</span></p>
+ </div>
+ <article class="deck fail">
+  <div class="controls">
+   <div class="choices" role="group" aria-label="Git snapshot">
+    <button aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" ><circle cx="12" cy="12" r="5"/><path d="M2 12h5m10 0h5"/></svg>HEAD</button>
+    <button aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" ><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span data-copy lang="en">Staged</span><span data-copy lang="zh-CN">暂存区</span></button>
+    <button aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" ><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span data-copy lang="en">Working tree</span><span data-copy lang="zh-CN">工作区</span></button>
+   </div>
+   <button id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="symbol" d="M5 3v18l16-9Z"/></svg><span id="label">Play</span></button>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+   <div class="screen">
+    <div class="visual">
+     <div class="input"><code><b>plan</b>([3,4], 2, 4)</code></div>
+     <div class="calendars">
+      <div class="day"><span><span data-copy lang="en">Thu</span><span data-copy lang="zh-CN">周四</span></span><strong>3</strong><small><svg aria-hidden="true" viewBox="0 0 24 24" ><path d="m5 12 5 5L20 7"/></svg><span data-copy lang="en">Kept</span><span data-copy lang="zh-CN">保留</span></small></div>
+      <div class="day end"><span><span data-copy lang="en">Fri</span><span data-copy lang="zh-CN">周五</span></span><strong>4</strong><small><svg viewBox="0 0 24 24" aria-hidden="true"><path id="endIcon" d="M5 12h14m-7-7v14"/></svg><b id="dayLabel">Extra day</b></small></div>
+     </div>
+     <div class="hint"><code>[2, 4)</code><span data-copy lang="en">Day 4 must be excluded</span><span data-copy lang="zh-CN">不应包含第 4 天</span></div>
+    </div>
+    <div class="summary">
+     <h2><span class="status"><svg aria-hidden="true" viewBox="0 0 24 24" ><circle cx="12" cy="12" r="9.5"/><path id="verdict" d="M12 7v6m0 3v.2"/></svg></span><span id="headline">End date included</span></h2>
+     <p id="reason">The staged patch uses &lt;= end, so the plan includes day 4.</p>
+     <dl>
+      <div><dt><span data-copy lang="en">Expected</span><span data-copy lang="zh-CN">预期</span></dt><dd>[3]</dd></div>
+      <div><dt><span data-copy lang="en">Returned</span><span data-copy lang="zh-CN">实际返回</span></dt><dd class="actual">[3<em>,4</em>]</dd></div>
+      <div><dt><span data-copy lang="en">Tests passed</span><span data-copy lang="zh-CN">原测通过</span></dt><dd class="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="testIcon" d="M6 6l12 12M6 18 18 6"/></svg><span id="count">1/2</span></dd></div>
+     </dl>
+    </div>
+   </div>
+   <div class="code">
+    <span class="file"><svg aria-hidden="true" viewBox="0 0 24 24" ><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6"/></svg>days.py</span>
+    <code><span class="keyword">return</span> start &lt;= day <mark>&lt;=</mark> end<span id="filter"> <span class="keyword">and</span> day % 7 &lt; 5</span></code>
+   </div>
+  </div>
+ </article>
+ <div class="notes">
+  <section>
+   <h3><span data-copy lang="en">Review only · No files changed</span><span data-copy lang="zh-CN">只审暂存区，未修改文件</span></h3>
+   <p><span data-copy lang="en">The same line was partially staged. PatchTidy reviewed a copy of the Git index and flagged <code>&lt;= end</code>. The suggested fix is to restore <code>&lt; end</code> and keep the weekend filter.</span><span data-copy lang="zh-CN">同一行只暂存了部分改动。PatchTidy 审查了从 Git 索引导出的副本，发现 <code>&lt;= end</code> 会多排一天。建议恢复 <code>&lt; end</code>，保留新增的周末过滤。</span></p>
+  </section>
+  <section>
+   <h3><span data-copy lang="en">The new filter works</span><span data-copy lang="zh-CN">新增的周末过滤符合预期</span></h3>
+   <p><span data-copy lang="en">Both the staged and working copies skip Saturday (5) and Sunday (6) in this second example.</span><span data-copy lang="zh-CN">在另一组输入中，暂存区和工作区都正确过滤了周六（5）和周日（6）。</span></p>
+   <div class="example">plan([4,5,6,7], 4, 8) <svg aria-hidden="true" viewBox="0 0 24 24" ><path d="M3 12h18m-7-7 7 7-7 7"/></svg> <b>[4,7]</b></div>
+  </section>
+ </div>
+</main>
+<footer><span><span data-copy lang="en">Synthetic Git case B · Recorded results from the original tests. No tests run here.</span><span data-copy lang="zh-CN">本页回放合成 Git 案例 B 的预录结果，不会运行测试。</span></span><a href="https://github.com/antares-ethan/patchtidy/releases/tag/v0.1.0">PatchTidy v0.1.0 <svg aria-hidden="true" viewBox="0 0 24 24" ><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer>
+</div>
+<script>
+const $ = selector => document.querySelector(selector);
+const snapshots = [...document.querySelectorAll('.choices button')];
+const copy = {
+  en: {
+    title: 'PatchTidy · Staged review replay', group: 'Git snapshot',
+    play: 'Play', stop: 'Stop',
+    days: ['Excluded', 'Extra day'],
+    results: [
+      ['Baseline passes', 'The last commit excludes day 4. It predates the weekend filter.'],
+      ['End date included', 'The staged patch uses <= end, so the plan includes day 4.'],
+      ['Tests pass on disk', 'This copy uses < end and hides the staged bug.']
+    ]
+  },
+  zh: {
+    title: 'PatchTidy · 暂存区审查回放', group: 'Git 快照',
+    play: '播放', stop: '停止',
+    days: ['排除', '多出一天'],
+    results: [
+      ['基线测试通过', '上次提交排除了第 4 天。当时还没有周末过滤。'],
+      ['误收结束日', '暂存区用的是 <= end，因此多排了第 4 天。'],
+      ['工作区测试通过', '工作区里已经是 < end。只测磁盘上的副本会漏掉暂存区的问题。']
+    ]
+  }
+};
+
+let current = 1;
+let language, timer;
+function render() {
+  const t = copy[language];
+  const staged = current === 1;
+  snapshots.forEach((button, i) => button.setAttribute('aria-pressed', String(i === current)));
+  $('.deck').classList.toggle('fail', staged);
+  $('#headline').textContent = t.results[current][0];
+  $('#reason').textContent = t.results[current][1];
+  $('#count').textContent = staged ? '1/2' : '2/2';
+  $('.actual em').hidden = !staged;
+  $('#dayLabel').textContent = t.days[Number(staged)];
+  $('#endIcon').setAttribute('d', staged ? 'M5 12h14m-7-7v14' : 'M5 12h14');
+  $('#testIcon').setAttribute('d', staged ? 'M6 6l12 12M6 18 18 6' : 'm4 12 5 5L20 6');
+  $('#verdict').setAttribute('d', staged ? 'M12 7v6m0 3v.2' : 'm7 12 3 3 7-7');
+  $('mark').textContent = staged ? '<=' : '<';
+  $('#filter').hidden = current === 0;
+  const label = timer ? t.stop : t.play;
+  $('#play').setAttribute('aria-label', label);
+  $('#play').title = label;
+  $('#label').textContent = label;
+  $('#symbol').setAttribute('d', timer ? 'M4 4h16v16H4Z' : 'M5 3v18l16-9Z');
+}
+function localize() {
+  language = location.hash === '#zh' ? 'zh' : 'en';
+  document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+  document.title = copy[language].title;
+  $('.choices').setAttribute('aria-label', copy[language].group);
+  $('.lang').setAttribute('aria-label', language === 'zh' ? '语言' : 'Language');
+  for (const key of ['en','zh']) {
+    $('#' + key).setAttribute('aria-pressed', String(language === key));
+  }
+  render();
+}
+function select(i) {
+  clearInterval(timer);
+  timer = null;
+  current = i;
+  render();
+}
+snapshots.forEach((button, i) => {
+  button.onclick = () => select(i);
+  button.onkeydown = event => {
+    const next = {ArrowRight:(i+1)%3, ArrowLeft:(i+2)%3, Home:0, End:2}[event.key];
+    if (typeof next === 'number') {
+      event.preventDefault();
+      snapshots[next].focus();
+      select(next);
+    }
+  };
+});
+$('#play').onclick = () => {
+  if (timer) return select(current);
+  current = 0;
+  timer = setInterval(() => {
+    if (current === 2) return select(1);
+    current++;
+    render();
+  }, 3500);
+  render();
+};
+$('#zh').onclick = () => { location.hash = 'zh'; };
+$('#en').onclick = () => { location.hash = ''; };
+window.addEventListener('hashchange', localize);
+localize();
+</script>
+</body>
+</html>

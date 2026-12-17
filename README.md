@@ -1,10 +1,16 @@
 # PatchTidy
 
-[中文](README.zh-CN.md) · [Worked examples](EXAMPLES.md) · [MIT](LICENSE)
+[中文](README.zh-CN.md) · [Interactive demo](https://antares-ethan.github.io/patchtidy/) · [Download v0.1.0](https://github.com/antares-ethan/patchtidy/releases/tag/v0.1.0) · [MIT](LICENSE)
 
 **Your tests passed. Which version did they run?**
 
 A developer fixes a date filter locally but forgets to stage the last edit. Both tests pass on disk. One fails on the code about to be committed.
+
+<p align="center">
+  <a href="https://antares-ethan.github.io/patchtidy/"><img src="docs/patchtidy.gif" width="390" alt="The same two tests on HEAD, the staged version and the working tree. Only the staged version includes an extra day." /></a>
+</p>
+
+[Step through the three snapshots →](https://antares-ethan.github.io/patchtidy/) The demo replays a synthetic Git case. It has no access to your repository.
 
 PatchTidy is an **Agent Skill for reviewing a specific change before handoff**. It guides your coding agent to reproduce a problem, check what the change is supposed to preserve, and make a small repair when you ask. A review can end with zero edits.
 
@@ -16,7 +22,7 @@ With the [Skills CLI](https://github.com/vercel-labs/skills), run this from your
 npx skills add antares-ethan/patchtidy --skill patchtidy
 ```
 
-To install manually, copy the entire [patchtidy folder](skills/patchtidy/) to your agent’s skills directory. Start a fresh session.
+For a fixed version, download [patchtidy-0.1.0.zip](https://github.com/antares-ethan/patchtidy/releases/download/v0.1.0/patchtidy-0.1.0.zip) and [SHA256SUMS](https://github.com/antares-ethan/patchtidy/releases/download/v0.1.0/SHA256SUMS). Verify the ZIP, extract it, and copy the entire `patchtidy/` folder into your agent’s skills directory. For Codex, use `$CODEX_HOME/skills/` or the default `~/.codex/skills/`. Start a new session.
 
 ## Use it
 

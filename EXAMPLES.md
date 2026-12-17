@@ -1,6 +1,6 @@
 # What the agent should be able to show
 
-[PatchTidy](README.md) · [中文指南](README.zh-CN.md)
+[PatchTidy](README.md) · [中文指南](README.zh-CN.md) · [Replay the Git example](https://antares-ethan.github.io/patchtidy/)
 
 These examples use synthetic inputs. Each finding can be checked against an expected result. None estimates the change in a model’s defect detection rate.
 
